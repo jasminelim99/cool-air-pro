@@ -271,8 +271,38 @@
     if (d.problem) lines.push("Problem: " + d.problem);
     if (d.details) lines.push("Details: " + d.details);
     if (d.units) lines.push("Number of units: " + d.units);
+    if (d.date) lines.push("Preferred date: " + d.date);
+    if (d.time) lines.push("Preferred time: " + d.time);
     lines.push(MSG.quoteClosing || "May I know your availability and pricing?");
     return lines.join("\n");
+  }
+
+  // Preferred date: today or later, Monday to Friday (business hours).
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseIso(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function dateProblem(v) {
+    if (!v) return "";
+    var d = parseIso(v);
+    if (!d) return "Please choose a valid date.";
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    if (d < today) return "Please choose today or a later date.";
+    if (d.getDay() === 0 || d.getDay() === 6) return "We're open Monday – Friday. Please choose a weekday.";
+    return "";
+  }
+  function dateLabel(v) {
+    var d = parseIso(v);
+    var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return days[d.getDay()] + ", " + d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+  // Optional free text: ignore it if it has no letters or digits (e.g. just ",").
+  function cleanText(v) {
+    var t = String(v || "").trim().replace(/\s+/g, " ");
+    return /[A-Za-z0-9\u00C0-\uFFFF]/.test(t) ? t : "";
   }
 
   function initQuote() {
@@ -280,6 +310,17 @@
     var area = quoteForm.elements.area;
     var problem = quoteForm.elements.problem;
     var details = quoteForm.elements.details;
+    var date = quoteForm.elements.date;
+    date.min = isoDate(new Date());
+    var errDate = document.getElementById("err-date");
+    function checkDate() {
+      var msg = dateProblem(date.value);
+      errDate.textContent = msg;
+      errDate.hidden = !msg;
+      date.toggleAttribute("aria-invalid", !!msg);
+      return !msg;
+    }
+    date.addEventListener("change", checkDate);
 
     quoteForm.addEventListener("change", function (e) {
       if (e.target.name === "service") updateQuoteFields();
@@ -298,16 +339,19 @@
       var isRepair = service === "Aircond Repair";
       var d = {
         service: service,
-        area: area.value.trim().replace(/\s+/g, " "),
+        area: cleanText(area.value),
         units: service && !isRepair ? chosen("units") : "",
         problem: isRepair ? problem.value : "",
-        details: isRepair ? details.value.trim().replace(/\s+/g, " ") : ""
+        details: isRepair ? cleanText(details.value) : "",
+        date: date.value && !dateProblem(date.value) ? dateLabel(date.value) : "",
+        time: chosen("time")
       };
       var bad = [];
       if (!d.service) bad.push(["err-service", quoteForm.querySelector('input[name="service"]')]);
       if (!d.area) bad.push(["err-area", area]);
       if (d.service && !isRepair && !d.units) bad.push(["err-units", quoteForm.querySelector('input[name="units"]')]);
       if (isRepair && !d.problem) bad.push(["err-problem", problem]);
+      if (!checkDate()) bad.push(["err-date", date]);
       ["err-service", "err-area", "err-units", "err-problem"].forEach(function (id) {
         showError(id, bad.some(function (b) { return b[0] === id; }));
       });

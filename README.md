@@ -38,12 +38,15 @@ There is **no backend or database**, and nothing customers type is saved on the 
 1. chooses a service: Aircond Cleaning, Chemical Cleaning, Aircond Repair or Aircond Installation;
 2. enters their area;
 3. for cleaning and installation, chooses the number of units (1, 2, 3, 4, 5+); for repair, chooses the problem (Not cold, Water leaking, Strange noise, Won't turn on, Bad smell, Other) and can add optional details;
-4. taps **Send on WhatsApp**, which opens WhatsApp with a message like:
+4. can pick a preferred date (optional; today or later, Monday to Friday) and a preferred time (optional; Morning 10am–12pm, Afternoon 12pm–3pm, Evening 3pm–6pm). These are preferences only; the time is confirmed on WhatsApp;
+5. taps **Send on WhatsApp**, which opens WhatsApp with a message like:
 
 ```
 Hi, I'd like a quote for Aircond Cleaning in Miri.
 Area: Pujut
 Number of units: 2
+Preferred date: Mon, 14 Dec 2026
+Preferred time: Morning (10am – 12pm)
 May I know your availability and pricing?
 ```
 

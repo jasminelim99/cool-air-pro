@@ -81,6 +81,22 @@
             <textarea id="q-details" name="details" rows="3" maxlength="300" placeholder="e.g. Bedroom unit, started last week"></textarea>
           </div>
 
+          <div class="field">
+            <label for="q-date">Preferred date <span class="label-opt">(optional)</span></label>
+            <p class="field-hint" id="hint-date">Your preference only. We'll confirm a time with you on WhatsApp.</p>
+            <input id="q-date" name="date" type="date" aria-describedby="hint-date err-date">
+            <p class="field-error" id="err-date" hidden></p>
+          </div>
+
+          <fieldset class="field">
+            <legend>Preferred time <span class="label-opt">(optional)</span></legend>
+            <div class="chips chips-3">
+              <label class="chip"><input type="radio" name="time" value="Morning (10am – 12pm)"><span>Morning<small>10am–12pm</small></span></label>
+              <label class="chip"><input type="radio" name="time" value="Afternoon (12pm – 3pm)"><span>Afternoon<small>12–3pm</small></span></label>
+              <label class="chip"><input type="radio" name="time" value="Evening (3pm – 6pm)"><span>Evening<small>3–6pm</small></span></label>
+            </div>
+          </fieldset>
+
           <button type="submit" class="btn btn-whatsapp btn-block"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-chat"></use></svg>Send on WhatsApp</button>
           <p class="quote-note">Opens WhatsApp with your details filled in. Nothing is saved on this website.</p>
           <noscript><p class="quote-note">Please WhatsApp us at 018-204 4589.</p></noscript>
