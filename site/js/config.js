@@ -26,15 +26,18 @@ window.COOLAIR_CONFIG = {
   businessHours: ["Monday – Friday: 10:00 AM – 6:00 PM"],
 
   /*
-   * Bookings (Phase 1): WhatsApp only.
-   * Every "Book a Service", "Book Now", "Enquire Now" and "WhatsApp Us"
-   * button opens WhatsApp with a pre-filled message. There is no online
-   * form, backend or database.
+   * Bookings: WhatsApp only (no backend or database).
+   * "Book a Service", "Book Now" and "Enquire Now" open the quote card on
+   * the Contact page. The customer picks a service, enters their area and
+   * the number of units (or the problem, for repairs), then the card opens
+   * WhatsApp with those details filled in. Nothing is saved on the website.
+   * "WhatsApp Us" opens WhatsApp straight away with the general message.
    */
   whatsappMessages: {
-    // {service} is replaced with the service name, e.g. "an Aircond Cleaning"
-    booking: "Hi, I'm interested in booking {service} service in Miri. May I know your availability and pricing?",
-    general: "Hi, I'd like to enquire about your aircond services in Miri."
+    general: "Hi, I'd like to enquire about your aircond services in Miri.",
+    // First and last line of the quote message. {service} = chosen service.
+    quoteIntro: "Hi, I'd like a quote for {service} in Miri.",
+    quoteClosing: "May I know your availability and pricing?"
   },
 
   // Shows a thin "preview" notice at the top of every page while

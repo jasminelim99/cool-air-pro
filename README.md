@@ -12,9 +12,9 @@ Plain HTML, CSS and JavaScript. There's no framework, no build step and no paid 
 | `index.html` | Home: hero, What We Do, Why Choose CoolAir Pro, How It Works, call to action |
 | `services.html` | Aircond Cleaning (incl. Chemical Cleaning), Repair & Troubleshooting, and Installation details |
 | `about.html` | About Us: Your Local Aircond Service Team |
-| `contact.html` | Contact details (phone, WhatsApp, email, service area, hours) and WhatsApp booking buttons |
+| `contact.html` | "Get a Quote on WhatsApp" card, then contact details (phone, WhatsApp, email, service area, hours) |
 
-"Book a Service", "Book Now", "Enquire Now" and "WhatsApp Us" all open WhatsApp (see below).
+"Book a Service", "Book Now" and "Enquire Now" open the quote card. "WhatsApp Us" opens WhatsApp straight away (see below).
 
 ## Business details and booking
 
@@ -29,17 +29,29 @@ All business details live in **one file: `site/js/config.js`**. The header, foot
 | `businessHours` | Monday – Friday: 10:00 AM – 6:00 PM |
 | `showSetupBanner` | false |
 
-### Booking: WhatsApp only (Phase 1)
+### Booking: WhatsApp only
 
-There is **no online form, backend or database**. Every booking button opens WhatsApp with a pre-filled message:
+There is **no backend or database**, and nothing customers type is saved on the website.
 
-| Button | Message |
-| --- | --- |
-| Book Now / Enquire Now on a service | "Hi, I'm interested in booking an Aircond Cleaning service in Miri. May I know your availability and pricing?" (with that button's service: Aircond Cleaning, Chemical Cleaning, Aircond Repair or Aircond Installation) |
-| Book a Service | Same message for "an aircond service" |
-| WhatsApp Us | "Hi, I'd like to enquire about your aircond services in Miri." |
+**Quote card (Contact page, `#quote`).** "Book a Service", "Book Now" and "Enquire Now" open it. Service buttons open it with that service already selected (`contact.html?service=cleaning#quote`; keys: `cleaning`, `chemical-cleaning`, `repair`, `installation`). The customer:
 
-Edit the wording in `whatsappMessages` in `site/js/config.js`. In HTML, a button gets its service from `data-service="..."`. `data-book` makes it a general booking, and plain `data-whatsapp` makes it a general enquiry.
+1. chooses a service: Aircond Cleaning, Chemical Cleaning, Aircond Repair or Aircond Installation;
+2. enters their area;
+3. for cleaning and installation, chooses the number of units (1, 2, 3, 4, 5+); for repair, chooses the problem (Not cold, Water leaking, Strange noise, Won't turn on, Bad smell, Other) and can add optional details;
+4. taps **Send on WhatsApp**, which opens WhatsApp with a message like:
+
+```
+Hi, I'd like a quote for Aircond Cleaning in Miri.
+Area: Pujut
+Number of units: 2
+May I know your availability and pricing?
+```
+
+Missing answers are pointed out on the card before WhatsApp opens. The first and last lines of the message are `quoteIntro` and `quoteClosing` in `site/js/config.js`. The answer options are in `site/contact.html`.
+
+**WhatsApp Us** opens WhatsApp straight away with `general`: "Hi, I'd like to enquire about your aircond services in Miri."
+
+No prices are shown on the website; customers ask for pricing in the WhatsApp message.
 
 ## Run locally
 
@@ -69,7 +81,7 @@ site/                     # everything published on the website
 ├── index.html, services.html, about.html, contact.html
 ├── css/styles.css        # design system: colours, type, components
 ├── js/config.js          # business details (edit this)
-├── js/main.js            # header/footer components, contact details, WhatsApp links
+├── js/main.js            # header/footer, contact details, WhatsApp links, quote card
 ├── _headers              # Cloudflare Pages: security headers
 └── assets/
     ├── icons.svg         # icon sprite

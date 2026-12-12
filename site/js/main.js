@@ -1,8 +1,8 @@
 /*
  * CoolAir Pro: shared site script
  * Renders the reusable header/footer, fills contact details from
- * js/config.js and builds every WhatsApp booking link.
- * Bookings are WhatsApp-only (no online form, backend or database).
+ * js/config.js, builds the WhatsApp links and runs the quote card.
+ * Bookings are WhatsApp-only: nothing is sent to or saved on a server.
  * No dependencies.
  */
 (function () {
@@ -38,12 +38,6 @@
   }
 
   // Pre-filled WhatsApp messages
-  function bookingText(service) {
-    var tpl = MSG.booking || "Hi, I'm interested in booking {service} service in Miri. May I know your availability and pricing?";
-    var name = service || "an aircond";
-    if (service) name = (/^[aeiou]/i.test(service) ? "an " : "a ") + service;
-    return tpl.replace("{service}", name);
-  }
   function generalText() { return MSG.general || "Hi, I'd like to enquire about your aircond services in Miri."; }
   function waLink(text) { return "https://wa.me/" + WA + (text ? "?text=" + encodeURIComponent(text) : ""); }
 
@@ -73,8 +67,16 @@
     { id: "about", label: "About Us", href: "about.html" },
     { id: "contact", label: "Contact", href: "contact.html" }
   ];
-  // "Book a Service" opens WhatsApp; contact.html is the fallback before the script runs.
-  var BOOK_ATTRS = 'href="contact.html" data-whatsapp data-book';
+  // "Book a Service" opens the quote card on the Contact page.
+  var BOOK_ATTRS = 'href="contact.html#quote" data-quote';
+  var ON_CONTACT = document.body.getAttribute("data-page") === "contact";
+  // Service name <-> short key used in links (contact.html?service=repair#quote)
+  var SERVICE_KEYS = {
+    "Aircond Cleaning": "cleaning",
+    "Chemical Cleaning": "chemical-cleaning",
+    "Aircond Repair": "repair",
+    "Aircond Installation": "installation"
+  };
 
   /* ---------- setup banner ---------- */
   function renderSetupBanner() {
@@ -182,17 +184,22 @@
     });
   }
 
+  function openWhatsApp(text) {
+    if (!hasWhatsApp()) { toast("Our WhatsApp number will be added soon."); return; }
+    var url = waLink(text);
+    var w = window.open(url, "_blank");
+    if (w) { try { w.opener = null; } catch (e) { /* ignore */ } }
+    else window.location.href = url;
+  }
+
   /* ---------- WhatsApp links ----------
-   * data-whatsapp                    -> general enquiry message ("WhatsApp Us")
-   * data-whatsapp data-book          -> booking message, no specific service
-   * data-whatsapp data-service="..." -> booking message for that service
+   * data-whatsapp -> general enquiry message ("WhatsApp Us")
    */
   function wireWhatsApp(root) {
     (root || document).querySelectorAll("[data-whatsapp]").forEach(function (a) {
       if (a.dataset.waWired) return;
       a.dataset.waWired = "1";
-      var service = a.getAttribute("data-service");
-      var text = service ? bookingText(service) : a.hasAttribute("data-book") ? bookingText("") : generalText();
+      var text = generalText();
       if (hasWhatsApp()) {
         a.href = waLink(text);
         a.target = "_blank";
@@ -209,10 +216,114 @@
     });
   }
 
+  /* ---------- booking links ----------
+   * data-quote                    -> quote card on the Contact page
+   * data-quote data-service="..." -> same, with that service selected
+   */
+  function wireQuoteLinks(root) {
+    (root || document).querySelectorAll("[data-quote]").forEach(function (a) {
+      var service = a.getAttribute("data-service");
+      var key = SERVICE_KEYS[service];
+      a.href = (ON_CONTACT ? "" : "contact.html") + (key && !ON_CONTACT ? "?service=" + key : "") + "#quote";
+      if (ON_CONTACT) {
+        a.addEventListener("click", function (e) {
+          var card = document.getElementById("quote");
+          if (!card) return;
+          e.preventDefault();
+          if (service) selectService(service);
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (history.replaceState) history.replaceState(null, "", "#quote");
+        });
+      }
+    });
+  }
+
+  /* ---------- quote card (Contact page) ---------- */
+  var quoteForm = document.getElementById("quote-form");
+
+  function selectService(name) {
+    if (!quoteForm) return;
+    var r = quoteForm.querySelector('input[name="service"][value="' + name + '"]');
+    if (r) { r.checked = true; updateQuoteFields(); }
+  }
+
+  function chosen(name) {
+    var r = quoteForm.querySelector('input[name="' + name + '"]:checked');
+    return r ? r.value : "";
+  }
+
+  function showError(id, show) {
+    var el = document.getElementById(id);
+    if (el) el.hidden = !show;
+  }
+
+  function updateQuoteFields() {
+    var service = chosen("service");
+    var isRepair = service === "Aircond Repair";
+    quoteForm.querySelector('[data-for="units"]').hidden = !service || isRepair;
+    quoteForm.querySelector('[data-for="problem"]').hidden = !isRepair;
+    if (service) showError("err-service", false);
+  }
+
+  function quoteText(d) {
+    var lines = [(MSG.quoteIntro || "Hi, I'd like a quote for {service} in Miri.").replace("{service}", d.service)];
+    lines.push("Area: " + d.area);
+    if (d.problem) lines.push("Problem: " + d.problem);
+    if (d.details) lines.push("Details: " + d.details);
+    if (d.units) lines.push("Number of units: " + d.units);
+    lines.push(MSG.quoteClosing || "May I know your availability and pricing?");
+    return lines.join("\n");
+  }
+
+  function initQuote() {
+    if (!quoteForm) return;
+    var area = quoteForm.elements.area;
+    var problem = quoteForm.elements.problem;
+    var details = quoteForm.elements.details;
+
+    quoteForm.addEventListener("change", function (e) {
+      if (e.target.name === "service") updateQuoteFields();
+      if (e.target.name === "units") showError("err-units", false);
+      if (e.target === problem && problem.value) showError("err-problem", false);
+    });
+    area.addEventListener("input", function () { if (area.value.trim()) { showError("err-area", false); area.removeAttribute("aria-invalid"); } });
+
+    var key = (new URLSearchParams(window.location.search).get("service") || "").toLowerCase();
+    Object.keys(SERVICE_KEYS).forEach(function (name) { if (SERVICE_KEYS[name] === key) selectService(name); });
+    updateQuoteFields();
+
+    quoteForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var service = chosen("service");
+      var isRepair = service === "Aircond Repair";
+      var d = {
+        service: service,
+        area: area.value.trim().replace(/\s+/g, " "),
+        units: service && !isRepair ? chosen("units") : "",
+        problem: isRepair ? problem.value : "",
+        details: isRepair ? details.value.trim().replace(/\s+/g, " ") : ""
+      };
+      var bad = [];
+      if (!d.service) bad.push(["err-service", quoteForm.querySelector('input[name="service"]')]);
+      if (!d.area) bad.push(["err-area", area]);
+      if (d.service && !isRepair && !d.units) bad.push(["err-units", quoteForm.querySelector('input[name="units"]')]);
+      if (isRepair && !d.problem) bad.push(["err-problem", problem]);
+      ["err-service", "err-area", "err-units", "err-problem"].forEach(function (id) {
+        showError(id, bad.some(function (b) { return b[0] === id; }));
+      });
+      area.toggleAttribute("aria-invalid", !d.area);
+      problem.toggleAttribute("aria-invalid", isRepair && !d.problem);
+      if (bad.length) { bad[0][1].focus(); return; }
+      openWhatsApp(quoteText(d));
+    });
+  }
+
   /* ---------- init ---------- */
   renderSetupBanner();
   renderHeader();
   renderFooter();
   fillBindings();
   wireWhatsApp();
+  wireQuoteLinks();
+  initQuote();
 })();

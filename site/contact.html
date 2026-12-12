@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact &amp; Book a Service | CoolAir Pro, Miri, Sarawak</title>
-  <meta name="description" content="Contact CoolAir Pro for aircond cleaning, repair or installation in Miri, Sarawak. Call or book on WhatsApp: 018-204 4589.">
+  <meta name="description" content="Contact CoolAir Pro for aircond cleaning, repair or installation in Miri, Sarawak. Get a quote on WhatsApp or call 018-204 4589.">
   <meta name="theme-color" content="#17365D">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CoolAir Pro">
   <meta property="og:title" content="Contact &amp; Book a Service | CoolAir Pro">
-  <meta property="og:description" content="Book aircond cleaning, repair or installation in Miri, Sarawak on WhatsApp.">
+  <meta property="og:description" content="Get a quote for aircond cleaning, repair or installation in Miri, Sarawak on WhatsApp.">
   <meta property="og:image" content="assets/images/og-image.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,64 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section quote-section" id="quote" aria-labelledby="quote-title">
+      <div class="container contact-simple">
+        <h2 class="contact-title" id="quote-title">Get a Quote on WhatsApp</h2>
+        <p class="quote-lead">Tell us what you need and we'll reply on WhatsApp.</p>
+        <form class="quote-card" id="quote-form" novalidate>
+          <fieldset class="field">
+            <legend>Service</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="service" value="Aircond Cleaning"><span>Aircond Cleaning</span></label>
+              <label class="chip"><input type="radio" name="service" value="Chemical Cleaning"><span>Chemical Cleaning</span></label>
+              <label class="chip"><input type="radio" name="service" value="Aircond Repair"><span>Aircond Repair</span></label>
+              <label class="chip"><input type="radio" name="service" value="Aircond Installation"><span>Aircond Installation</span></label>
+            </div>
+            <p class="field-error" id="err-service" hidden>Please choose a service.</p>
+          </fieldset>
+
+          <div class="field">
+            <label for="q-area">Your area</label>
+            <input id="q-area" name="area" type="text" maxlength="60" placeholder="e.g. Pujut, Permyjaya, Lutong" aria-describedby="err-area">
+            <p class="field-error" id="err-area" hidden>Please enter your area.</p>
+          </div>
+
+          <fieldset class="field" data-for="units" hidden>
+            <legend>Number of units</legend>
+            <div class="chips chips-tight">
+              <label class="chip"><input type="radio" name="units" value="1"><span>1</span></label>
+              <label class="chip"><input type="radio" name="units" value="2"><span>2</span></label>
+              <label class="chip"><input type="radio" name="units" value="3"><span>3</span></label>
+              <label class="chip"><input type="radio" name="units" value="4"><span>4</span></label>
+              <label class="chip"><input type="radio" name="units" value="5 or more"><span>5+</span></label>
+            </div>
+            <p class="field-error" id="err-units" hidden>Please choose the number of units.</p>
+          </fieldset>
+
+          <div class="field" data-for="problem" hidden>
+            <label for="q-problem">What's the problem?</label>
+            <select id="q-problem" name="problem" aria-describedby="err-problem">
+              <option value="">Choose one</option>
+              <option>Not cold</option>
+              <option>Water leaking</option>
+              <option>Strange noise</option>
+              <option>Won't turn on</option>
+              <option>Bad smell</option>
+              <option>Other</option>
+            </select>
+            <p class="field-error" id="err-problem" hidden>Please choose the problem.</p>
+            <label for="q-details" class="label-sub">More details <span>(optional)</span></label>
+            <textarea id="q-details" name="details" rows="3" maxlength="300" placeholder="e.g. Bedroom unit, started last week"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-whatsapp btn-block"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-chat"></use></svg>Send on WhatsApp</button>
+          <p class="quote-note">Opens WhatsApp with your details filled in. Nothing is saved on this website.</p>
+          <noscript><p class="quote-note">Please WhatsApp us at 018-204 4589.</p></noscript>
+        </form>
+      </div>
+    </section>
+
+    <section class="section section-tight-top">
       <div class="container contact-simple">
         <h2 class="contact-title">Contact</h2>
         <ul class="contact-list">
@@ -57,7 +114,6 @@
           </li>
         </ul>
         <div class="btn-row contact-actions">
-          <a class="btn btn-primary" href="contact.html" data-whatsapp data-book>Book a Service</a>
           <a class="btn btn-whatsapp" data-whatsapp href="contact.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-chat"></use></svg>WhatsApp Us</a>
         </div>
       </div>
